@@ -1,4 +1,4 @@
-# otel-microservices-observability
+
 Lê Thành Trung - Phạm Nhật Linh - Do an Dien toan dam may - Giam sat Microservices bang OpenTelemetry
 # Giám sát toàn diện Metrics, Logs và Traces cho ứng dụng web nhiều dịch vụ bằng OpenTelemetry
 
