@@ -60,9 +60,3 @@ Lê Thành Trung - Phạm Nhật Linh - Do an Dien toan dam may - Giam sat Micro
    kubectl port-forward svc/kube-prometheus-stack-grafana -n monitoring 8081:80
    ```
    Truy cập trình duyệt tại `http://localhost:8081`.
-
-4. **Mở giao diện Grafana UI:**
-   ```bash
-   kubectl port-forward svc/kube-prometheus-stack-grafana -n monitoring 8081:80
-   ```
-   Truy cập trình duyệt tại `http://localhost:8081`.
