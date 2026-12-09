@@ -10,12 +10,12 @@ Lê Thành Trung - Phạm Nhật Linh - Do an Dien toan dam may - Giam sat Micro
 - **Giảng viên hướng dẫn:** ThS. Nguyễn Đình Thọ
 
 ## Kiến trúc hệ thống
-- **Ứng dụng vi dịch vụ giả lập (B1):** Node.js Express (`gateway-service` → `order-service` → `inventory-service`) tích hợp OpenTelemetry SDK (`@opentelemetry/sdk-node`).
-- **Hạ tầng triển khai:** Cụm Kubernetes cục bộ (`kind`) và Helm Chart.
-- **Stack giám sát:** OpenTelemetry Collector (`contrib`), Grafana Tempo (Traces), Prometheus & Alertmanager (Metrics & `predict_linear`), Grafana Loki (Logs), Grafana UI.
-- **Kiểm thử & Diễn tập sự cố:** `k6` Load Testing (M0 Baseline, M1 Head-based Sampling 10%, M2 Tail-based Sampling) và Chaos Engineering (`tc netem`).
+- **Ứng dụng vi dịch vụ giả lập (B1):** Node.js Express (`gateway-service` → `order-service` → `inventory-service`) tích hợp OpenTelemetry SDK (`@opentelemetry/sdk-node`, `tracing.js`, `index.js`).
+- **Hạ tầng triển khai:** Cụm Kubernetes cục bộ (`kind`) và Helm Chart (`k8s-b1.yaml`, `otel-values.yaml`).
+- **Stack giám sát:** OpenTelemetry Collector (`contrib`, cổng OTLP `4317` gRPC / `4318` HTTP), Grafana Tempo (Traces), Prometheus & Alertmanager (Metrics & `predict_linear`), Grafana Loki (Logs), Grafana UI.
+- **Kiểm thử & Diễn tập sự cố:** `k6` Load Testing (`load-test.js`, `k6-job.yaml`) qua các kịch bản **M0 Baseline**, **M1 Head-based Sampling (10%)**, **M2 Tail-based Sampling** (`loi-5xx` `ERROR` và `do-tre-cao` `1000` ms) và Chaos Engineering (`tc netem`).
 
-## Hướng dẫn triển khai nhanh (Quick Start)
+## Hướng dẫn triển khai & chạy kịch bản (Quick Start)
 
 1. **Khởi tạo cụm Kubernetes & Build ảnh ứng dụng:**
    ```bash
@@ -38,6 +38,28 @@ Lê Thành Trung - Phạm Nhật Linh - Do an Dien toan dam may - Giam sat Micro
    kubectl apply -f k8s-b1.yaml
    kubectl apply -f k6-job.yaml
    ```
+
+4. **Chuyển đổi cấu hình lấy mẫu (M1 Head-based / M2 Tail-based) & chạy lại tải:**
+   ```bash
+   # Sau khi cập nhật cấu hình sampler/processors trong otel-values.yaml:
+   helm upgrade otel-collector open-telemetry/opentelemetry-collector -n monitoring -f otel-values.yaml
+   kubectl delete job -l job-name=k6-load-test --ignore-not-found
+   kubectl apply -f k6-job.yaml
+   ```
+
+5. **Diễn tập độ trễ mạng với Chaos Engineering (`tc netem`):**
+   ```bash
+   ORDER_POD=$(kubectl get pod -l app=order -o jsonpath="{.items[0].metadata.name}")
+   kubectl exec "$ORDER_POD" -- tc qdisc add dev eth0 root netem delay 1200ms
+   # Gỡ độ trễ sau khi đo xong:
+   kubectl exec "$ORDER_POD" -- tc qdisc del dev eth0 root
+   ```
+
+6. **Mở giao diện Grafana UI:**
+   ```bash
+   kubectl port-forward svc/kube-prometheus-stack-grafana -n monitoring 8081:80
+   ```
+   Truy cập trình duyệt tại `http://localhost:8081`.
 
 4. **Mở giao diện Grafana UI:**
    ```bash
