@@ -22,6 +22,23 @@ Lê Thành Trung - Phạm Nhật Linh - Do an Dien toan dam may - Giam sat Micro
    kind create cluster --name otel-lab
    docker build -t app-b1:v1 ./app-b1
    kind load docker-image app-b1:v1 --name otel-lab
+   ```
+
+2. **Triển khai Stack giám sát bằng Helm:**
+   ```bash
+   kubectl create namespace monitoring
+   helm install kube-prometheus-stack prometheus-community/kube-prometheus-stack -n monitoring
+   helm install loki grafana/loki -n monitoring --set loki.auth_enabled=false --set deploymentMode=SingleBinary
+   helm install tempo grafana/tempo -n monitoring
+   helm install otel-collector open-telemetry/opentelemetry-collector -n monitoring -f otel-values.yaml
+   ```
+
+3. **Triển khai ứng dụng B1 và chạy kiểm thử tải k6:**
+   ```bash
+   kubectl apply -f k8s-b1.yaml
+   kubectl apply -f k6-job.yaml
+   ```
+
 4. **Mở giao diện Grafana UI:**
    ```bash
    kubectl port-forward svc/kube-prometheus-stack-grafana -n monitoring 8081:80
