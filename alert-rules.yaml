@@ -1,0 +1,18 @@
+groups:
+  - name: observability-alerts
+    rules:
+      - alert: HighRequestLatency
+        expr: histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket[5m])) by (le, service)) > 1
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Do tre p95 vuot nguong 1s tren dich vu {{ $labels.service }}"
+
+      - alert: HighErrorRate5xx
+        expr: sum(rate(http_requests_total{status=~"5.."}[5m])) by (service) > 0.05
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Ty le loi 5xx tang cao tren dich vu {{ $labels.service }}"

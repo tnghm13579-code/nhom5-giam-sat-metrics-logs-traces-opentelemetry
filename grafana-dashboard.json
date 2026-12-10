@@ -1,0 +1,29 @@
+{
+  "title": "Group 5 OpenTelemetry Microservices Observability",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "HTTP Request Rate and 5xx Errors",
+      "targets": [
+        {
+          "expr": "sum^(rate^(http_requests_total[5m]^)^) by ^(service, status^)"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "P95 Latency seconds",
+      "targets": [
+        {
+          "expr": "histogram_quantile^(0.95, sum^(rate^(http_request_duration_seconds_bucket[5m]^)^) by ^(le, service^)^)"
+        }
+      ]
+    },
+    {
+      "type": "logs",
+      "title": "Service and Collector Logs Loki",
+      "targets": [
+        {
