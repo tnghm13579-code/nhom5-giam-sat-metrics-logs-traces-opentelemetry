@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, bo-sung-k6-ci-va-tai-lieu ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate YAML and JSON files
+        run: |
+          python3 -c '
+          import json, yaml
+          for p in ["alert-rules.yaml", "k6-job.yaml", "k8s-b1.yaml", "otel-values.yaml"]:
+              with open(p, encoding="utf-8") as f:
+                  list(yaml.safe_load_all(f))
+          for p in ["grafana-dashboard.json", "app-b1/package.json"]:
+              with open(p, encoding="utf-8") as f:
+                  json.load(f)
+          print("YAML and JSON valid")
+          '
+
+      - name: Build app-b1 Docker image
+        run: docker build -t app-b1:ci ./app-b1
