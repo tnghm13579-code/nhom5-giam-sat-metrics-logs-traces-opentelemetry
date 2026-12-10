@@ -9,7 +9,7 @@
       "title": "HTTP Request Rate and 5xx Errors",
       "targets": [
         {
-          "expr": "sum^(rate^(http_requests_total[5m]^)^) by ^(service, status^)"
+          "expr": "sum(rate(http_requests_total[5m])) by (service, status)"
         }
       ]
     },
@@ -18,7 +18,7 @@
       "title": "P95 Latency seconds",
       "targets": [
         {
-          "expr": "histogram_quantile^(0.95, sum^(rate^(http_request_duration_seconds_bucket[5m]^)^) by ^(le, service^)^)"
+          "expr": "histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket[5m])) by (le, service))"
         }
       ]
     },
@@ -27,3 +27,9 @@
       "title": "Service and Collector Logs Loki",
       "targets": [
         {
+          "expr": "{namespace=\"default\"}"
+        }
+      ]
+    }
+  ]
+}
