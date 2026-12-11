@@ -1,4 +1,4 @@
-# Giám sát toàn diện Metrics, Logs và Traces cho ứng dụng web nhiều dịch vụ bằng OpenTelemetry
+# Giám sát Metrics, Logs và Traces cho ứng dụng web nhiều dịch vụ bằng OpenTelemetry
 
 Đồ án môn học **Điện toán đám mây** — Viện Công nghệ số, Trường Đại học Thủ Dầu Một (TDMU).
 
