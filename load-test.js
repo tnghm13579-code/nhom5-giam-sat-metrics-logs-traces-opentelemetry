@@ -7,6 +7,7 @@ export const options = {
 };
 
 export default function () {
-  http.get('http://gateway:3000/api/don-hang');
+  const baseUrl = __ENV.TARGET_URL || 'http://localhost:3000';
+  http.get(`${baseUrl}/api/don-hang`);
   sleep(0.1);
 }
